@@ -6,6 +6,7 @@ services:
       - NODE_ENV=production
       - PORT=3005
       - DB_PATH=/data/skipr.sqlite
+      - DEBUG_LOGS=1
     ports:
       - "3005:3005"
     volumes:
@@ -24,6 +25,7 @@ services:
     environment:
       - NODE_ENV=production
       - CONTROL_SERVER_URL=http://server:3005
+      - DEBUG_LOGS=1
     depends_on:
       - server
     restart: unless-stopped

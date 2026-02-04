@@ -27,6 +27,7 @@ export function makeControlApi(opts: {
   requestTimeoutMs: number;
   connectTimeoutMs: number;
 }): ControlApi {
+  const debugLogs = process.env.DEBUG_LOGS === "1";
   const undiciAgent = new Agent({
     // важливо: keep-alive може тримати event loop; робимо дуже коротким
     keepAliveTimeout: 1_000,
@@ -41,6 +42,7 @@ export function makeControlApi(opts: {
     const t = setTimeout(() => controller.abort(), opts.requestTimeoutMs);
 
     try {
+      const startedAt = Date.now();
       const res = await fetch(`${opts.baseUrl}${path}`, {
         method: "POST",
         headers: {
@@ -51,6 +53,19 @@ export function makeControlApi(opts: {
         body: JSON.stringify(body),
         signal: controller.signal
       });
+
+      if (debugLogs) {
+        const tookMs = Date.now() - startedAt;
+        let preview = "";
+        try {
+          // clone() щоб не з'їсти body для res.json()
+          preview = await res.clone().text();
+        } catch {
+          preview = "";
+        }
+        if (preview.length > 1200) preview = `${preview.slice(0, 1200)}…`;
+        console.log(`[http] POST ${path} -> ${res.status} ${tookMs}ms ${preview}`);
+      }
 
       if (!res.ok) {
         const text = await res.text().catch(() => "");
