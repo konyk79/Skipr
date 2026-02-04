@@ -1,0 +1,28 @@
+# dependencies
+node_modules
+
+# build output
+dist
+
+# local state / runtime data
+data
+*.log
+*.pid
+
+# OS / editor
+.DS_Store
+.idea
+.vscode
+
+# sqlite local files (server)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# server local DB folder
+server/data/
+
+# local docs (do not commit)
+SRS.md
+SRS_UPDATE.md
+

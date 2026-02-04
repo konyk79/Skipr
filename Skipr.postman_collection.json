@@ -1,0 +1,124 @@
+{
+  "info": {
+    "name": "Skipr - Control Server (local)",
+    "_postman_id": "6f6a6d2e-4a26-4c3f-8db0-7d4c3c4a3b2a",
+    "description": "Готові запити до Control Server для локального запуску.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3005" },
+    { "key": "commandIdDelay", "value": "" },
+    { "key": "commandIdHttp", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Create command - DELAY (1s)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.commandId) {",
+              "  pm.collectionVariables.set('commandIdDelay', json.commandId);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"DELAY\",\n  \"payload\": { \"ms\": 1000 }\n}\n"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/commands",
+          "host": ["{{baseUrl}}"],
+          "path": ["commands"]
+        }
+      }
+    },
+    {
+      "name": "Create command - HTTP_GET_JSON (jsonplaceholder)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.commandId) {",
+              "  pm.collectionVariables.set('commandIdHttp', json.commandId);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"HTTP_GET_JSON\",\n  \"payload\": { \"url\": \"https://jsonplaceholder.typicode.com/todos/1\" }\n}\n"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/commands",
+          "host": ["{{baseUrl}}"],
+          "path": ["commands"]
+        }
+      }
+    },
+    {
+      "name": "Get command status - DELAY (uses {{commandIdDelay}})",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/commands/{{commandIdDelay}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["commands", "{{commandIdDelay}}"]
+        }
+      }
+    },
+    {
+      "name": "Get command status - HTTP_GET_JSON (uses {{commandIdHttp}})",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/commands/{{commandIdHttp}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["commands", "{{commandIdHttp}}"]
+        }
+      }
+    },
+    {
+      "name": "List active commands (PENDING + RUNNING)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/commands/active",
+          "host": ["{{baseUrl}}"],
+          "path": ["commands", "active"]
+        }
+      }
+    }
+  ]
+}
+

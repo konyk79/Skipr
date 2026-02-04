@@ -1,0 +1,32 @@
+services:
+  server:
+    build:
+      context: ./server
+    environment:
+      - NODE_ENV=production
+      - PORT=3005
+      - DB_PATH=/data/skipr.sqlite
+    ports:
+      - "3005:3005"
+    volumes:
+      - server-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3005/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: ./agent
+    environment:
+      - NODE_ENV=production
+      - CONTROL_SERVER_URL=http://server:3005
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  server-data:
